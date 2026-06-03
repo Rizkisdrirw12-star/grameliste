@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAMELISTE — Quiet Luxury</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Hahmlet:wght@100;200;300&family=Jost:wght@100;200;300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #0a0908;
+    --ink-soft: #1a1917;
+    --ash: #2e2c2a;
+    --mist: #5a5855;
+    --dust: #9e9b97;
+    --parchment: #f2ede6;
+    --off-white: #f8f5f0;
+    --nude: #c9b89e;
+    --nude-deep: #a8937a;
+    --cream: #ede8e0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--off-white);
+    font-family: 'Jost', sans-serif;
+    font-weight: 100;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    background: var(--off-white);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, opacity 0.3s ease, width 0.4s ease, height 0.4s ease, background 0.3s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor.expand {
+    width: 40px;
+    height: 40px;
+    background: rgba(242,237,230,0.15);
+    border: 0.5px solid rgba(242,237,230,0.4);
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.35;
+    mix-blend-mode: overlay;
+  }
+
+  /* Navigation */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 500;
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    mix-blend-mode: normal;
+  }
+
+  .nav-logo {
+    font-family: 'Hahmlet', serif;
+    font-weight: 100;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    color: var(--off-white);
+    text-decoration: none;
+    opacity: 0;
+    animation: fadeIn 2.5s ease 0.5s forwards;
+  }
+
+  .nav-menu-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: none;
+    opacity: 0;
+    animation: fadeIn 2.5s ease 0.8s forwards;
+    padding: 4px;
+  }
+  .nav-menu-btn span {
+    display: block;
+    width: 22px;
+    height: 0.5px;
+    background: var(--off-white);
+    transition: all 0.6s cubic-bezier(0.4,0,0.2,1);
+    transform-origin: center;
+  }
+  .nav-menu-btn.open span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+  .nav-menu-btn.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .nav-menu-btn.open span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+
+  /* Full menu overlay */
+  .menu-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--ink);
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+  .menu-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: left;
+  }
+  .menu-links a {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    color: var(--off-white);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease, color 0.4s ease;
+    display: block;
+  }
+  .menu-links a:hover { color: var(--nude); }
+  .menu-overlay.open .menu-links a:nth-child(1) { opacity: 1; transform: none; transition-delay: 0.15s; }
+  .menu-overlay.open .menu-links a:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.25s; }
+  .menu-overlay.open .menu-links a:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.35s; }
+  .menu-overlay.open .menu-links a:nth-child(4) { opacity: 1; transform: none; transition-delay: 0.45s; }
+  .menu-overlay.open .menu-links a:nth-child(5) { opacity: 1; transform: none; transition-delay: 0.55s; }
+  .menu-sub {
+    font-family: 'Jost', sans-serif;
+    font-weight: 100;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--mist);
+    margin-top: 3rem;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.7s;
+  }
+  .menu-overlay.open .menu-sub { opacity: 1; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 3rem 3.5rem;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 65% 40%, rgba(169,147,122,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 50% at 20% 70%, rgba(30,28,26,0.9) 0%, transparent 80%),
+      linear-gradient(160deg, #0f0d0c 0%, #141210 40%, #1a1714 100%);
+  }
+
+  /* Editorial fashion silhouette */
+  .hero-figure {
+    position: absolute;
+    right: 8%;
+    top: 0;
+    bottom: 0;
+    width: 42%;
+    overflow: hidden;
+    opacity: 0;
+    animation: revealFigure 3s cubic-bezier(0.4,0,0.2,1) 0.3s forwards;
+  }
+  .hero-figure svg { width: 100%; height: 100%; }
+
+  @keyframes revealFigure {
+    0% { opacity: 0; transform: translateX(20px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Jost', sans-serif;
+    font-weight: 100;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--dust);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 2s ease 1.2s forwards;
+    margin-bottom: 1.2rem;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: var(--off-white);
+    opacity: 0;
+    animation: fadeUp 2s ease 1.5s forwards;
+    max-width: 55%;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--nude);
+    font-weight: 300;
+  }
+
+  .hero-tagline {
+    margin-top: 2rem;
+    font-family: 'Jost', sans-serif;
+    font-weight: 100;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--mist);
+    opacity: 0;
+    animation: fadeUp 2s ease 2s forwards;
+    max-width: 36%;
+    line-height: 2;
+  }
+
+  .hero-cta {
+    margin-top: 3rem;
+    opacity: 0;
+    animation: fadeUp 2s ease 2.4s forwards;
+  }
+  .hero-cta a {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--off-white);
+    text-decoration: none;
+    text-transform: uppercase;
+    border-bottom: 0.5px solid rgba(242,237,230,0.2);
+    padding-bottom: 4px;
+    transition: color 0.6s ease, border-color 0.6s ease;
+  }
+  .hero-cta a:hover { color: var(--nude); border-color: var(--nude); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    right: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeIn 2s ease 3s forwards;
+  }
+  .scroll-hint span {
+    font-size: 0.5rem;
+    letter-spacing: 0.35em;
+    color: var(--mist);
+    writing-mode: vertical-lr;
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 0.5px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--mist), transparent);
+    animation: scrollPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { transform: scaleY(1); opacity: 0.4; }
+    50% { transform: scaleY(0.5); opacity: 0.8; }
+  }
+
+  /* Ambient divider */
+  .ambient-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(158,155,151,0.15) 20%, rgba(201,184,158,0.1) 50%, rgba(158,155,151,0.15) 80%, transparent 100%);
+    margin: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .ambient-line.visible { opacity: 1; }
+
+  /* ===== FLOW SECTIONS ===== */
+  .flow {
+    position: relative;
+    padding: 12vh 0;
+  }
+
+  /* Manifesto */
+  .manifesto {
+    padding: 18vh 3rem 14vh;
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .manifesto-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.45em;
+    color: var(--dust);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 3rem;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  .manifesto-label.visible { opacity: 1; }
+  .manifesto-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    line-height: 1.65;
+    color: var(--parchment);
+    letter-spacing: 0.01em;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 1.8s ease 0.3s, transform 1.8s ease 0.3s;
+  }
+  .manifesto-text.visible { opacity: 1; transform: none; }
+  .manifesto-text em { color: var(--nude); font-style: italic; }
+
+  /* Collection grid — irregular editorial */
+  .collection {
+    padding: 10vh 3rem;
+    position: relative;
+  }
+  .collection-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: var(--dust);
+    text-transform: uppercase;
+    margin-bottom: 6vh;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .collection-label.visible { opacity: 1; }
+
+  .collection-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 2px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1.6s ease 0.2s, transform 1.6s ease 0.2s;
+  }
+  .collection-grid.visible { opacity: 1; transform: none; }
+
+  .col-item {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink-soft);
+    cursor: none;
+  }
+  .col-item:nth-child(1) { grid-column: 1; grid-row: 1 / 3; }
+  .col-item:nth-child(2) { grid-column: 2 / 4; grid-row: 1; aspect-ratio: 16/9; }
+  .col-item:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .col-item:nth-child(4) { grid-column: 3; grid-row: 2; }
+
+  .col-item-inner {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .col-item:hover .col-item-inner { transform: scale(1.03); }
+
+  .col-figure {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .col-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(10,9,8,0.85) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .col-item:hover .col-overlay { opacity: 1; }
+
+  .col-info {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    right: 1.5rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .col-item:hover .col-info { opacity: 1; transform: none; }
+  .col-info-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    color: var(--off-white);
+  }
+  .col-info-sub {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: var(--dust);
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  /* Services / Philosophy — discoverable */
+  .philosophy {
+    padding: 16vh 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .phil-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .phil-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: var(--dust);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .phil-label.visible { opacity: 1; }
+  .phil-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    line-height: 1.2;
+    color: var(--parchment);
+    letter-spacing: 0.02em;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 1.5s ease 0.2s, transform 1.5s ease 0.2s;
+  }
+  .phil-title.visible { opacity: 1; transform: none; }
+  .phil-title em { color: var(--nude); font-style: italic; }
+
+  .phil-right {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    padding-top: 4rem;
+  }
+
+  .service-item {
+    border-top: 0.5px solid rgba(158,155,151,0.12);
+    padding-top: 1.5rem;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+    cursor: none;
+  }
+  .service-item.visible { opacity: 1; transform: none; }
+  .service-item:nth-child(2) { transition-delay: 0.15s; }
+  .service-item:nth-child(3) { transition-delay: 0.3s; }
+  .service-item:nth-child(4) { transition-delay: 0.45s; }
+
+  .service-num {
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+    color: var(--nude-deep);
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+  .service-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 1.1rem;
+    color: var(--parchment);
+    letter-spacing: 0.05em;
+    transition: color 0.5s ease;
+  }
+  .service-item:hover .service-name { color: var(--nude); }
+  .service-desc {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--mist);
+    line-height: 2;
+    margin-top: 0.6rem;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.6s ease, opacity 0.5s ease;
+    opacity: 0;
+  }
+  .service-item:hover .service-desc { max-height: 80px; opacity: 1; }
+
+  /* Testimonials — social proof */
+  .testimony {
+    padding: 14vh 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .testimony-track {
+    display: flex;
+    gap: 0;
+  }
+  .testimony-item {
+    min-width: 100%;
+    padding: 0 3rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .testimony-item.active { opacity: 1; }
+  .testimony-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+    color: var(--parchment);
+    line-height: 1.7;
+    max-width: 680px;
+    letter-spacing: 0.01em;
+  }
+  .testimony-attr {
+    margin-top: 2rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: var(--dust);
+    text-transform: uppercase;
+  }
+  .testimony-dots {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 3rem;
+    justify-content: center;
+  }
+  .t-dot {
+    width: 16px;
+    height: 0.5px;
+    background: var(--mist);
+    cursor: none;
+    transition: background 0.4s ease, width 0.4s ease;
+  }
+  .t-dot.active { background: var(--nude); width: 32px; }
+
+  /* Feature / atmosphere block */
+  .atmosphere {
+    padding: 14vh 3rem;
+    display: grid;
+    grid-template-columns: 55% 45%;
+    gap: 0;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .atm-visual {
+    position: relative;
+    height: 70vh;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 2s ease, transform 2s ease;
+  }
+  .atm-visual.visible { opacity: 1; transform: none; }
+
+  .atm-content {
+    padding-left: 5rem;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 2s ease 0.4s, transform 2s ease 0.4s;
+  }
+  .atm-content.visible { opacity: 1; transform: none; }
+
+  .atm-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: var(--dust);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .atm-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    line-height: 1.25;
+    color: var(--parchment);
+    letter-spacing: 0.02em;
+    margin-bottom: 2.5rem;
+  }
+  .atm-title em { color: var(--nude); font-style: italic; }
+
+  .atm-body {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    color: var(--mist);
+    line-height: 2.4;
+    margin-bottom: 3rem;
+  }
+
+  .atm-link {
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: var(--off-white);
+    text-decoration: none;
+    text-transform: uppercase;
+    border-bottom: 0.5px solid rgba(242,237,230,0.2);
+    padding-bottom: 3px;
+    transition: color 0.6s, border-color 0.6s;
+  }
+  .atm-link:hover { color: var(--nude); border-color: var(--nude); }
+
+  /* Brand mentions */
+  .mentions {
+    padding: 10vh 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4rem;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+    border-top: 0.5px solid rgba(158,155,151,0.08);
+    border-bottom: 0.5px solid rgba(158,155,151,0.08);
+  }
+  .mentions.visible { opacity: 1; }
+  .mention-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    color: var(--ash);
+    text-transform: uppercase;
+    font-weight: 300;
+    transition: color 0.5s ease;
+    cursor: none;
+    white-space: nowrap;
+  }
+  .mention-item:hover { color: var(--dust); }
+
+  /* CTA section */
+  .cta-section {
+    padding: 20vh 3rem;
+    text-align: center;
+    position: relative;
+  }
+  .cta-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.5em;
+    color: var(--dust);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    display: block;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  .cta-label.visible { opacity: 1; }
+  .cta-main {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.1;
+    color: var(--off-white);
+    letter-spacing: 0.02em;
+    margin-bottom: 4rem;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 1.8s ease 0.3s, transform 1.8s ease 0.3s;
+  }
+  .cta-main.visible { opacity: 1; transform: none; }
+  .cta-main em { color: var(--nude); font-style: italic; }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--off-white);
+    text-decoration: none;
+    text-transform: uppercase;
+    border: 0.5px solid rgba(242,237,230,0.2);
+    padding: 1.2rem 3rem;
+    transition: all 0.8s cubic-bezier(0.4,0,0.2,1);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 1.8s ease 0.6s, transform 1.8s ease 0.6s, background 0.6s ease, border-color 0.6s ease, color 0.6s ease;
+    cursor: none;
+  }
+  .cta-btn.visible { opacity: 1; transform: none; }
+  .cta-btn:hover {
+    background: rgba(201,184,158,0.06);
+    border-color: rgba(201,184,158,0.3);
+    color: var(--nude);
+  }
+
+  /* Footer */
+  footer {
+    padding: 6vh 3rem;
+    border-top: 0.5px solid rgba(158,155,151,0.1);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 2rem;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  footer.visible { opacity: 1; }
+
+  .footer-brand {
+    font-family: 'Hahmlet', serif;
+    font-weight: 100;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    color: var(--off-white);
+  }
+  .footer-brand-sub {
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+    color: var(--mist);
+    margin-top: 0.4rem;
+    display: block;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .footer-links a {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: var(--mist);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.5s ease;
+  }
+  .footer-links a:hover { color: var(--dust); }
+
+  .footer-right {
+    text-align: right;
+    font-size: 0.5rem;
+    letter-spacing: 0.2em;
+    color: var(--ash);
+  }
+
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Parallax container */
+  .parallax-wrap {
+    will-change: transform;
+  }
+
+  /* Selection */
+  ::selection { background: rgba(201,184,158,0.12); color: var(--off-white); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- Menu overlay -->
+<div class="menu-overlay" id="menuOverlay">
+  <div>
+    <nav class="menu-links">
+      <a href="#">Collection</a>
+      <a href="#">Atelier</a>
+      <a href="#">Philosophy</a>
+      <a href="#">Archive</a>
+      <a href="#">Contact</a>
+    </nav>
+    <p class="menu-sub">GRAMELISTE — Haute Couture — Paris</p>
+  </div>
+</div>
+
+<!-- Navigation -->
+<nav>
+  <a href="#" class="nav-logo">GRAMELISTE</a>
+  <button class="nav-menu-btn" id="menuBtn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- SVG editorial fashion silhouette -->
+  <div class="hero-figure">
+    <svg viewBox="0 0 500 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="figGlow" cx="50%" cy="35%" r="50%">
+          <stop offset="0%" stop-color="rgba(201,184,158,0.05)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+        <linearGradient id="figFade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(20,18,16,0)"/>
+          <stop offset="85%" stop-color="rgba(10,9,8,0.9)"/>
+          <stop offset="100%" stop-color="rgba(10,9,8,1)"/>
+        </linearGradient>
+      </defs>
+      <!-- Ambient glow -->
+      <ellipse cx="250" cy="300" rx="220" ry="350" fill="url(#figGlow)"/>
+      <!-- Elegant fashion figure — abstract editorial silhouette -->
+      <!-- Body -->
+      <path d="M220 120 Q250 100 280 120 Q295 160 290 200 Q285 240 275 260 Q300 280 310 320 Q320 380 315 440 Q310 500 300 560 L200 560 Q190 500 185 440 Q180 380 190 320 Q200 280 225 260 Q215 240 210 200 Q205 160 220 120Z" fill="rgba(60,50,40,0.5)" stroke="rgba(201,184,158,0.08)" stroke-width="0.5"/>
+      <!-- Head -->
+      <ellipse cx="250" cy="80" rx="28" ry="36" fill="rgba(80,65,50,0.4)" stroke="rgba(201,184,158,0.06)" stroke-width="0.5"/>
+      <!-- Neck -->
+      <rect x="238" y="112" width="24" height="20" fill="rgba(80,65,50,0.4)"/>
+      <!-- Long skirt / coat tail -->
+      <path d="M200 560 Q190 650 180 780 Q178 840 182 900 L320 900 Q324 840 320 780 Q310 650 300 560Z" fill="rgba(45,38,30,0.4)" stroke="rgba(201,184,158,0.05)" stroke-width="0.5"/>
+      <!-- Coat lapel detail -->
+      <path d="M225 260 Q235 310 250 330 Q265 310 275 260" fill="none" stroke="rgba(201,184,158,0.15)" stroke-width="0.5"/>
+      <!-- Arm left -->
+      <path d="M210 200 Q180 240 165 310 Q155 360 160 400" fill="none" stroke="rgba(60,50,40,0.6)" stroke-width="18" stroke-linecap="round"/>
+      <!-- Arm right -->
+      <path d="M290 200 Q320 240 335 310 Q345 360 340 400" fill="none" stroke="rgba(60,50,40,0.6)" stroke-width="18" stroke-linecap="round"/>
+      <!-- Subtle light on shoulder -->
+      <ellipse cx="215" cy="195" rx="18" ry="12" fill="rgba(201,184,158,0.04)" transform="rotate(-15,215,195)"/>
+      <!-- Bottom fade -->
+      <rect x="0" y="0" width="500" height="900" fill="url(#figFade)"/>
+      <!-- Ambient particles -->
+      <circle cx="120" cy="200" r="1" fill="rgba(201,184,158,0.2)"/>
+      <circle cx="380" cy="150" r="1.5" fill="rgba(201,184,158,0.15)"/>
+      <circle cx="90" cy="400" r="1" fill="rgba(201,184,158,0.1)"/>
+      <circle cx="410" cy="350" r="1" fill="rgba(201,184,158,0.12)"/>
+      <circle cx="140" cy="600" r="0.8" fill="rgba(201,184,158,0.08)"/>
+    </svg>
+  </div>
+
+  <div style="position:relative;z-index:2">
+    <p class="hero-eyebrow">Saison Collection — 2025</p>
+    <h1 class="hero-title">The art of<br><em>quiet</em><br>presence</h1>
+    <p class="hero-tagline">Garments conceived in stillness.<br>Worn in motion.</p>
+    <div class="hero-cta">
+      <a href="#">Explore Collection</a>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Ambient divider -->
+<div class="ambient-line" data-reveal></div>
+
+<!-- Manifesto -->
+<div class="manifesto flow">
+  <span class="manifesto-label" data-reveal>Maison Grameliste</span>
+  <p class="manifesto-text" data-reveal>
+    We do not design clothes.<br>
+    We design the <em>sensation</em> of wearing them —<br>
+    the weight of silence,<br>
+    the texture of restraint.
+  </p>
+</div>
+
+<div class="ambient-line" data-reveal></div>
+
+<!-- Collection grid -->
+<section class="collection flow">
+  <p class="collection-label" data-reveal>Current Collection</p>
+  <div class="collection-grid" data-reveal>
+
+    <div class="col-item">
+      <div class="col-item-inner">
+        <div class="col-figure">
+          <svg viewBox="0 0 400 700" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="c1g" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#1e1b18"/><stop offset="100%" stop-color="#0d0b0a"/></linearGradient>
+              <linearGradient id="c1fade" x1="0" y1="0" x2="0" y2="1"><stop offset="60%" stop-color="transparent"/><stop offset="100%" stop-color="#0a0908"/></linearGradient>
+            </defs>
+            <rect width="400" height="700" fill="url(#c1g)"/>
+            <!-- Fabric drape abstract -->
+            <path d="M160 0 Q150 100 170 200 Q185 300 175 500 Q170 600 160 700 L240 700 Q230 600 225 500 Q215 300 230 200 Q250 100 240 0Z" fill="rgba(80,70,58,0.3)"/>
+            <path d="M100 0 Q80 150 90 300 Q95 450 85 700 L180 700 Q175 450 165 300 Q155 150 170 0Z" fill="rgba(50,42,34,0.25)"/>
+            <path d="M230 0 Q260 200 250 400 Q245 550 260 700 L330 700 Q315 550 320 400 Q330 200 300 0Z" fill="rgba(65,55,44,0.2)"/>
+            <!-- Light highlight -->
+            <ellipse cx="200" cy="180" rx="60" ry="120" fill="rgba(201,184,158,0.04)"/>
+            <rect width="400" height="700" fill="url(#c1fade)"/>
+          </svg>
+        </div>
+        <div class="col-overlay"></div>
+        <div class="col-info">
+          <p class="col-info-name">Nocturne Coat</p>
+          <p class="col-info-sub">Wool Cashmere Blend — N° 12</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-item">
+      <div class="col-item-inner" style="min-height:220px">
+        <div class="col-figure">
+          <svg viewBox="0 0 800 320" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="c2g" x1="0" y1="0" x2="1" y2="0.8"><stop offset="0%" stop-color="#18160f"/><stop offset="100%" stop-color="#1a1411"/></linearGradient>
+            </defs>
+            <rect width="800" height="320" fill="url(#c2g)"/>
+            <!-- Abstract fabric texture lines -->
+            <line x1="0" y1="80" x2="800" y2="60" stroke="rgba(201,184,158,0.04)" stroke-width="0.5"/>
+            <line x1="0" y1="160" x2="800" y2="140" stroke="rgba(201,184,158,0.03)" stroke-width="0.5"/>
+            <line x1="0" y1="240" x2="800" y2="220" stroke="rgba(201,184,158,0.04)" stroke-width="0.5"/>
+            <!-- Central glow -->
+            <ellipse cx="400" cy="160" rx="300" ry="120" fill="rgba(201,184,158,0.03)"/>
+            <!-- Subtle pattern -->
+            <circle cx="200" cy="160" r="60" fill="none" stroke="rgba(201,184,158,0.05)" stroke-width="0.5"/>
+            <circle cx="600" cy="160" r="60" fill="none" stroke="rgba(201,184,158,0.05)" stroke-width="0.5"/>
+            <circle cx="400" cy="160" r="80" fill="none" stroke="rgba(201,184,158,0.04)" stroke-width="0.5"/>
+          </svg>
+        </div>
+        <div class="col-overlay"></div>
+        <div class="col-info">
+          <p class="col-info-name">Sable Evening</p>
+          <p class="col-info-sub">Silk Organza — N° 07</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-item">
+      <div class="col-item-inner">
+        <div class="col-figure">
+          <svg viewBox="0 0 400 400" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="c3g" cx="40%" cy="60%" r="60%"><stop offset="0%" stop-color="#1e1a15"/><stop offset="100%" stop-color="#0d0b09"/></radialGradient>
+            </defs>
+            <rect width="400" height="400" fill="url(#c3g)"/>
+            <path d="M150 50 Q200 20 250 50 Q280 100 270 200 Q260 300 250 380 L150 380 Q140 300 130 200 Q120 100 150 50Z" fill="rgba(90,75,58,0.2)" stroke="rgba(201,184,158,0.06)" stroke-width="0.5"/>
+            <ellipse cx="200" cy="120" rx="40" ry="50" fill="rgba(120,100,78,0.15)"/>
+          </svg>
+        </div>
+        <div class="col-overlay"></div>
+        <div class="col-info">
+          <p class="col-info-name">Velvet Dusk</p>
+          <p class="col-info-sub">Duchess Satin — N° 03</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-item">
+      <div class="col-item-inner">
+        <div class="col-figure">
+          <svg viewBox="0 0 400 400" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="c4g" x1="0.7" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#241e17"/><stop offset="100%" stop-color="#100d0b"/></linearGradient>
+            </defs>
+            <rect width="400" height="400" fill="url(#c4g)"/>
+            <!-- Abstract minimal composition -->
+            <rect x="80" y="80" width="240" height="1" fill="rgba(201,184,158,0.12)"/>
+            <rect x="80" y="200" width="240" height="0.5" fill="rgba(201,184,158,0.08)"/>
+            <rect x="80" y="320" width="240" height="1" fill="rgba(201,184,158,0.12)"/>
+            <rect x="120" y="80" width="0.5" height="240" fill="rgba(201,184,158,0.08)"/>
+            <rect x="280" y="80" width="0.5" height="240" fill="rgba(201,184,158,0.08)"/>
+            <circle cx="200" cy="200" r="6" fill="rgba(201,184,158,0.2)"/>
+            <circle cx="200" cy="200" r="40" fill="none" stroke="rgba(201,184,158,0.06)" stroke-width="0.5"/>
+          </svg>
+        </div>
+        <div class="col-overlay"></div>
+        <div class="col-info">
+          <p class="col-info-name">L'Absence</p>
+          <p class="col-info-sub">Japanese Cotton — N° 18</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="ambient-line" data-reveal></div>
+
+<!-- Philosophy / Services -->
+<section class="philosophy flow">
+  <div class="phil-left">
+    <p class="phil-label" data-reveal>Our Approach</p>
+    <h2 class="phil-title" data-reveal>Where <em>craft</em><br>meets<br>contemplation</h2>
+  </div>
+  <div class="phil-right">
+    <div class="service-item" data-reveal>
+      <span class="service-num">01 ——</span>
+      <p class="service-name">Bespoke Atelier</p>
+      <p class="service-desc">Private consultations in our Paris atelier. Each garment conceived for a singular body and intention.</p>
+    </div>
+    <div class="service-item" data-reveal>
+      <span class="service-num">02 ——</span>
+      <p class="service-name">Textile Curation</p>
+      <p class="service-desc">Materials sourced from centuries-old mills. Every thread selected for hand, drape, and longevity.</p>
+    </div>
+    <div class="service-item" data-reveal>
+      <span class="service-num">03 ——</span>
+      <p class="service-name">Archive Access</p>
+      <p class="service-desc">Our complete archive from 2009 remains available for clients seeking pieces beyond the present season.</p>
+    </div>
+    <div class="service-item" data-reveal>
+      <span class="service-num">04 ——</span>
+      <p class="service-name">Private Exhibition</p>
+      <p class="service-desc">Seasonal presentations by invitation. An intimate encounter with each new collection before release.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Brand mentions -->
+<div class="mentions" data-reveal>
+  <span class="mention-item">Vogue</span>
+  <span class="mention-item">Wallpaper*</span>
+  <span class="mention-item">AnOther</span>
+  <span class="mention-item">Document</span>
+  <span class="mention-item">Numéro</span>
+</div>
+
+<!-- Testimonials -->
+<section class="testimony flow">
+  <div class="testimony-track" id="testimonyTrack">
+    <div class="testimony-item active">
+      <p class="testimony-quote">"GRAMELISTE doesn't make garments. They make the space between you and the world feel different."</p>
+      <p class="testimony-attr">— Elara M., Paris</p>
+    </div>
+    <div class="testimony-item">
+      <p class="testimony-quote">"The Nocturne Coat is the most considered object I own. It changes how I move."</p>
+      <p class="testimony-attr">— Sato K., Tokyo</p>
+    </div>
+    <div class="testimony-item">
+      <p class="testimony-quote">"There is a stillness in their work that I have encountered nowhere else in fashion."</p>
+      <p class="testimony-attr">— C. Rivier, London</p>
+    </div>
+  </div>
+  <div class="testimony-dots">
+    <div class="t-dot active" data-idx="0"></div>
+    <div class="t-dot" data-idx="1"></div>
+    <div class="t-dot" data-idx="2"></div>
+  </div>
+</section>
+
+<!-- Atmosphere / feature -->
+<section class="atmosphere flow">
+  <div class="atm-visual" data-reveal>
+    <svg viewBox="0 0 500 700" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="atmGlow" cx="45%" cy="30%" r="55%">
+          <stop offset="0%" stop-color="rgba(201,184,158,0.06)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+        <linearGradient id="atmFade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#18160e"/>
+          <stop offset="100%" stop-color="#0c0b09"/>
+        </linearGradient>
+      </defs>
+      <rect width="500" height="700" fill="url(#atmFade)"/>
+      <rect width="500" height="700" fill="url(#atmGlow)"/>
+      <!-- Abstract editorial composition -->
+      <line x1="0" y1="200" x2="500" y2="180" stroke="rgba(201,184,158,0.08)" stroke-width="0.5"/>
+      <line x1="0" y1="350" x2="500" y2="370" stroke="rgba(201,184,158,0.05)" stroke-width="0.5"/>
+      <!-- Central figure abstract -->
+      <path d="M200 100 Q250 70 300 100 Q320 160 310 300 Q300 440 295 600 L205 600 Q200 440 190 300 Q180 160 200 100Z" fill="rgba(100,85,65,0.2)" stroke="rgba(201,184,158,0.07)" stroke-width="0.5"/>
+      <ellipse cx="250" cy="65" rx="25" ry="32" fill="rgba(120,100,78,0.25)"/>
+      <!-- Drape shadow -->
+      <path d="M160 250 Q140 350 145 500 Q148 580 140 650 L220 650 Q215 580 218 500 Q220 350 205 250Z" fill="rgba(60,50,38,0.15)"/>
+      <!-- Light -->
+      <ellipse cx="220" cy="140" rx="50" ry="80" fill="rgba(201,184,158,0.03)" transform="rotate(-10,220,140)"/>
+      <!-- Frame line -->
+      <rect x="20" y="20" width="460" height="660" fill="none" stroke="rgba(201,184,158,0.04)" stroke-width="0.5"/>
+      <rect x="28" y="28" width="444" height="644" fill="none" stroke="rgba(201,184,158,0.02)" stroke-width="0.5"/>
+    </svg>
+  </div>
+  <div class="atm-content" data-reveal>
+    <p class="atm-label">Atelier Process</p>
+    <h2 class="atm-title">Made by hand.<br><em>Worn</em><br>for decades.</h2>
+    <p class="atm-body">
+      Every GRAMELISTE piece begins<br>
+      with a conversation.<br>
+      Not about preference —<br>
+      about presence.
+    </p>
+    <a href="#" class="atm-link">Visit the Atelier</a>
+  </div>
+</section>
+
+<div class="ambient-line" data-reveal></div>
+
+<!-- CTA -->
+<section class="cta-section flow">
+  <span class="cta-label" data-reveal>Begin Your Journey</span>
+  <h2 class="cta-main" data-reveal>Discover what<br>it means to<br><em>be dressed.</em></h2>
+  <a href="#" class="cta-btn" data-reveal>Enter the Collection</a>
+</section>
+
+<!-- Footer -->
+<footer data-reveal>
+  <div>
+    <p class="footer-brand">GRAMELISTE</p>
+    <span class="footer-brand-sub">Haute Couture — Maison Fondée 2009</span>
+  </div>
+  <ul class="footer-links">
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Legal</a></li>
+    <li><a href="#">Stockists</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="footer-right">
+    <p>© 2025 GRAMELISTE</p>
+    <p style="margin-top:4px">Paris — Milan — Tokyo</p>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  let mx = 0, my = 0, cx = 0, cy = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  const hoverEls = document.querySelectorAll('a, button, .col-item, .service-item, .t-dot, .mention-item');
+  hoverEls.forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+  });
+  function animateCursor() {
+    cx += (mx - cx) * 0.12;
+    cy += (my - cy) * 0.12;
+    cursor.style.left = cx + 'px';
+    cursor.style.top = cy + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  // Menu toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const menuOverlay = document.getElementById('menuOverlay');
+  menuBtn.addEventListener('click', () => {
+    menuBtn.classList.toggle('open');
+    menuOverlay.classList.toggle('open');
+  });
+  menuOverlay.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      menuBtn.classList.remove('open');
+      menuOverlay.classList.remove('open');
+    });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('[data-reveal]');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => io.observe(el));
+
+  // Testimony carousel
+  const items = document.querySelectorAll('.testimony-item');
+  const dots = document.querySelectorAll('.t-dot');
+  let current = 0;
+  let autoplay;
+
+  function showSlide(idx) {
+    items[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = idx;
+    items[current].classList.add('active');
+    dots[current].classList.add('active');
+  }
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      clearInterval(autoplay);
+      showSlide(parseInt(dot.dataset.idx));
+      startAutoplay();
+    });
+  });
+
+  function startAutoplay() {
+    autoplay = setInterval(() => {
+      showSlide((current + 1) % items.length);
+    }, 5000);
+  }
+  startAutoplay();
+
+  // Parallax
+  const parallaxEls = document.querySelectorAll('.hero-figure, .atm-visual');
+  window.addEventListener('scroll', () => {
+    const sy = window.scrollY;
+    parallaxEls.forEach((el, i) => {
+      const speed = i === 0 ? 0.25 : 0.15;
+      el.style.transform = `translateY(${sy * speed}px)`;
+    });
+  }, { passive: true });
+</script>
+</body>
+</html>
